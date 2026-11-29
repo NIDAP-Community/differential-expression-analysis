@@ -10,12 +10,12 @@ The application intentionally supports only raw count-scale values: observed int
 ## Validated release
 
 ```text
-ghcr.io/nidap-community/differential-expression-analysis@sha256:b78e452318131927b5a140e399d59350e1834d1f63239376f18637ebb0568854
+ghcr.io/nidap-community/differential-expression-analysis@sha256:5899368a54f428c7e1b238b1b6998b1d0c4c61248129bb753efd22653a75bb1a
 ```
 
-This approved `v0.1.1` image was built for `linux/amd64` from validated source
-commit `78190ad26bf2a6be4f0e4074bd4f275f97ee3575`. Use the digest for
-reproducible deployment; `v0.1.1` is a readable release tag and `latest` is
+This approved `v1.0.0` image was built for `linux/amd64` from validated source
+commit `2995f187905209bd72a1d91cc6ba9cb365399617`. Use the digest for
+reproducible deployment; `v1.0.0` is a readable release tag and `latest` is
 not a deployment identity.
 
 ## Quick start

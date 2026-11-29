@@ -2,7 +2,10 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased — proposed v1.0.0
+## 2026-11-29 — v1.0.0
+
+- Published an AMD64 application image with immutable digest
+  `sha256:5899368a54f428c7e1b238b1b6998b1d0c4c61248129bb753efd22653a75bb1a`, built from source commit `2995f187905209bd72a1d91cc6ba9cb365399617`.
 
 - Imported canonical `OMIX-DEG-Analysis` v1.1.0 (tag
   `module/omix-deg-analysis/v1.1.0`, commit `66696fc`; previously 0.4.4).

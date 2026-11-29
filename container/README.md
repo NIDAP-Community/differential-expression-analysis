@@ -23,10 +23,10 @@ The smoke test checks the public entrypoint and stable result bundle. The
 parity test confirms that the adapter preserves the canonical differential-
 expression table and modeled metadata.
 
-The approved `v0.1.1` application image is:
+The approved `v1.0.0` application image is:
 
 ```text
-ghcr.io/nidap-community/differential-expression-analysis@sha256:b78e452318131927b5a140e399d59350e1834d1f63239376f18637ebb0568854
+ghcr.io/nidap-community/differential-expression-analysis@sha256:5899368a54f428c7e1b238b1b6998b1d0c4c61248129bb753efd22653a75bb1a
 ```
 
 Use the digest for deployment. `run_docker.sh` and `run_apptainer.sh` provide
