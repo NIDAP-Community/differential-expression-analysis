@@ -26,5 +26,6 @@ jobs:
           cmp scripts/run_deg_analysis.R canonical-omix/modules/OMIX-DEG-Analysis/scripts/run_deg_analysis.R
           cmp schemas/interface.yml canonical-omix/modules/OMIX-DEG-Analysis/schemas/interface.yml
           cmp module.yml canonical-omix/modules/OMIX-DEG-Analysis/module.yml
+      - run: ruby tests/test-registry-guard.rb
       - run: container/build_docker.sh differential-expression-analysis:ci
       - run: tests/run_container_checks.sh differential-expression-analysis:ci

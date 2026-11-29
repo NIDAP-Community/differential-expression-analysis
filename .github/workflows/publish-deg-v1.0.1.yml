@@ -55,9 +55,20 @@ jobs:
           cmp schemas/interface.yml canonical-omix/modules/OMIX-DEG-Analysis/schemas/interface.yml
           cmp module.yml canonical-omix/modules/OMIX-DEG-Analysis/module.yml
       - name: Refuse an existing release tag
+        env:
+          GHCR_READ_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          token="$(curl -fsS 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          token="$(curl -fsS --user "$GITHUB_ACTOR:$GHCR_READ_TOKEN" 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          echo "::add-mask::$token"
+          known_status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            'https://ghcr.io/v2/nidap-community/differential-expression-analysis/manifests/v1.0.0')"
+          if [[ "$known_status" != 200 ]]; then
+            echo "Cannot verify authenticated access to the existing package (HTTP $known_status); refusing to continue." >&2
+            exit 1
+          fi
           status="$(curl -sS -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $token" \
             -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
@@ -82,9 +93,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Recheck tag and publish tested image
+        env:
+          GHCR_READ_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          token="$(curl -fsS 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          token="$(curl -fsS --user "$GITHUB_ACTOR:$GHCR_READ_TOKEN" 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          echo "::add-mask::$token"
+          known_status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            'https://ghcr.io/v2/nidap-community/differential-expression-analysis/manifests/v1.0.0')"
+          if [[ "$known_status" != 200 ]]; then
+            echo "Cannot verify authenticated access to the existing package (HTTP $known_status); refusing to push." >&2
+            exit 1
+          fi
           status="$(curl -sS -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $token" \
             -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
