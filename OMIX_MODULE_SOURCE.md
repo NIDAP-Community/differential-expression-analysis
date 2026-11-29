@@ -11,9 +11,15 @@ Module version/interface: `1.1.1` / `3`.
 | `schemas/interface.yml` | `118b2f00abbb52d8a051eccd45ae2a90776241c6e85efa4dc12c6e7e88aad480` |
 | `module.yml` | `37d9b2df3c41cf56712009444256682a494c623d2032afaf71be15ca67399188` |
 
-Previous import: `e95a2bb737fa527294aa515a8978702fcdb7b295`, module `0.4.4` / interface `2` (application `v0.1.1`).
+Previous import: `66696fce40055f14853e0daf23e3d2a58e6421cf`, module `1.1.0` / interface `3` (application `v1.0.0`).
 
 Runtime: `ghcr.io/nidap-community/omix-r-statistics@sha256:1325722877fec5167d171aa766ddf7bbfd056e4999bf40fd8c1eabee495da667`.
+
+## Published v1.0.1 image
+
+- GHCR image: `ghcr.io/nidap-community/differential-expression-analysis@sha256:c8c1d629a23915a4c1f87ff5007418d059d5f88a4bb73e09ebb80a603c198d41`.
+- Application source commit: `ac46755b356c66b5d635a6e4913e9ae6354a4421`.
+- Git tag and GitHub Release: **Pending**. See [image provenance](docs/releases/v1.0.1-image.md).
 
 ## Application release record
 

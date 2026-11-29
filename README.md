@@ -7,16 +7,17 @@ directory.
 
 The application intentionally supports only raw count-scale values: observed integer counts and fractional RSEM `expected_count` values are accepted. The canonical OMIX module also has MOO and continuous-expression modes, but those are not part of this portable application contract.
 
-## Validated release
+## Validated published image
 
 ```text
-ghcr.io/nidap-community/differential-expression-analysis@sha256:5899368a54f428c7e1b238b1b6998b1d0c4c61248129bb753efd22653a75bb1a
+ghcr.io/nidap-community/differential-expression-analysis@sha256:c8c1d629a23915a4c1f87ff5007418d059d5f88a4bb73e09ebb80a603c198d41
 ```
 
-This approved `v1.0.0` image was built for `linux/amd64` from validated source
-commit `2995f187905209bd72a1d91cc6ba9cb365399617`. Use the digest for
-reproducible deployment; `v1.0.0` is a readable release tag and `latest` is
-not a deployment identity.
+This `v1.0.1` GHCR image was built for `linux/amd64` from source commit
+`ac46755b356c66b5d635a6e4913e9ae6354a4421` and contains the donor-correlation
+fix. Use the digest for reproducible deployment; `latest` is not a deployment
+identity. A Git tag and GitHub Release for `v1.0.1` remain pending. See
+[image provenance](docs/releases/v1.0.1-image.md).
 
 ## Quick start
 
