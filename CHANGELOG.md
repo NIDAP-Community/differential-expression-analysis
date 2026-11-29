@@ -5,8 +5,9 @@ All notable changes to this project are documented here.
 ## Unreleased
 
 - Import canonical DEG 1.1.1 to retain donor correlation in exact contrast
-  refits with numeric covariates. Updated application image and publication
-  remain pending validation and release approval.
+  refits with numeric covariates. The `v1.0.1` GHCR image is published and
+  validated; its Git tag and GitHub Release remain pending. See
+  [image provenance](docs/releases/v1.0.1-image.md).
 
 ## 2026-11-29 — v1.0.0
 
