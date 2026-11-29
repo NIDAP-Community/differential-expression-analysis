@@ -9,3 +9,6 @@ image="${1:-differential-expression-analysis:local}"
 
 "${project_dir}/container/smoke_test.sh" "${image}"
 "${project_dir}/container/parity_test.sh" "${image}"
+docker run --rm --platform linux/amd64 --entrypoint Rscript \
+  --mount "type=bind,src=${project_dir}/tests/test-donor-numeric-cli.R,dst=/tmp/test-donor-numeric-cli.R,readonly" \
+  "${image}" --vanilla /tmp/test-donor-numeric-cli.R entrypoint.R

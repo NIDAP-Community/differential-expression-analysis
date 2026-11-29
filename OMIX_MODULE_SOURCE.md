@@ -1,15 +1,15 @@
 # Canonical source
 
-`OMIX-DEG-Analysis` release tag: `module/omix-deg-analysis/v1.1.0`.
-Source commit: `66696fce40055f14853e0daf23e3d2a58e6421cf`.
-Module version/interface: `1.1.0` / `3`.
+`OMIX-DEG-Analysis` release tag: pending for `1.1.1`.
+Source commit: `7850a66a4ad7f9758a72adf9a5932014de39f766`.
+Module version/interface: `1.1.1` / `3`.
 
 | File | SHA-256 |
 | --- | --- |
-| `R/OMIX_DEG_Analysis.R` | `24d47dd2a86b03d01fc3fe635eb5e7c30c8d3603f6815b5d2756bdd011bf7846` |
+| `R/OMIX_DEG_Analysis.R` | `dfdabb83d38e3a41a6f1398668a6a27e9161fd1cb589c2c019246809ac25bc29` |
 | `scripts/run_deg_analysis.R` | `9c9e22e69836d0bb0a64957f3233b6f0879b85acd1e407c221aa6dd94c20bd86` |
 | `schemas/interface.yml` | `118b2f00abbb52d8a051eccd45ae2a90776241c6e85efa4dc12c6e7e88aad480` |
-| `module.yml` | `102e7ab7a062cd860282e97012b3f9366627e333221a201baee34df4abdf07e2` |
+| `module.yml` | `37d9b2df3c41cf56712009444256682a494c623d2032afaf71be15ca67399188` |
 
 Previous import: `e95a2bb737fa527294aa515a8978702fcdb7b295`, module `0.4.4` / interface `2` (application `v0.1.1`).
 
