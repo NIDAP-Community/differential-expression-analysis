@@ -63,3 +63,21 @@ contract usable in Docker, Apptainer, and CI without duplicating test logic.
 helper has a stable implementation role. The named validation entry point and
 `docs/container_contract.md` are the repository-shape evidence for this
 single-entrypoint application.
+
+## 2026-11-29 — Import canonical OMIX DEG v1.1.0
+
+**Decision:** Vendor `module/omix-deg-analysis/v1.1.0` (commit `66696fc`) and
+expose its new raw-count options: `--paired_design`,
+`--numeric_covariate_columns`, `--normalization_scope`, `--low_count_filter`,
+`--whole_matrix_cpm_threshold`, `--whole_matrix_min_samples` and
+`--normalization_factors`. Adopt the canonical blank `--contrasts` default.
+
+**Rationale:** The application is used both inside OncoChat, where raw counts
+come from releases normalized once on the whole dataset, and outside it, where
+users bring filtered or unfiltered matrices. Both need a normalization that
+does not change with the compared samples. Keeping the canonical default avoids
+a second, adapter-only contrast rule.
+
+**Consequences:** Application interface version 2; callers that relied on the
+implicit `B-A` contrast must pass it. CI pins the v1.1.0 export. OncoChat stages
+the release factor file and an explicit contrast.

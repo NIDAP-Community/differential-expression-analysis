@@ -1,4 +1,4 @@
-interface_version: 1
+interface_version: 2
 application: differential-expression-analysis
 input_contract: raw-count-table
 inputs:
@@ -29,8 +29,8 @@ parameters:
     description: Metadata column defining comparison groups.
   contrasts:
     cli: --contrasts
-    default: B-A
-    description: Comma-separated numerator-minus-denominator comparisons.
+    default: ""
+    description: Comma-separated numerator-minus-denominator comparisons. When blank, one comparison is inferred only when exactly two groups each have at least two selected samples; otherwise an explicit contrast is required.
   covariate_columns:
     cli: --covariate_columns
     default: ""
@@ -43,6 +43,41 @@ parameters:
     cli: --donor_variable_column
     default: ""
     description: Optional donor identifier for genuine repeated-measures analysis.
+  paired_design:
+    cli: --paired_design
+    default: duplicate_correlation
+    allowed: [duplicate_correlation, blocked]
+    description: How donor_variable_column is modelled. blocked adds the donor as a fixed effect (classical paired design, for example tumour versus matched normal).
+  numeric_covariate_columns:
+    cli: --numeric_covariate_columns
+    default: ""
+    description: Comma-separated covariate_columns to model as centred, scaled numbers (for example RNA integrity) instead of factors.
+  normalization_scope:
+    cli: --normalization_scope
+    default: selected_samples
+    allowed: [selected_samples, supplied_matrix]
+    description: selected_samples filters and normalizes only the compared samples. supplied_matrix filters low-count genes and computes normalization factors on every sample column of --counts, then selects the compared samples. Requires --filter_low_expression false (its default in this mode).
+  low_count_filter:
+    cli: --low_count_filter
+    default: cpm
+    allowed: [cpm, none]
+    description: supplied_matrix only, declared by the caller. cpm filters unfiltered counts (CPM above --whole_matrix_cpm_threshold in at least --whole_matrix_min_samples samples); none keeps every gene because the counts were already filtered upstream.
+  whole_matrix_cpm_threshold:
+    cli: --whole_matrix_cpm_threshold
+    default: 0.1
+    description: supplied_matrix cpm filter threshold.
+  whole_matrix_min_samples:
+    cli: --whole_matrix_min_samples
+    default: 3
+    description: supplied_matrix cpm filter, minimum number of samples above the threshold.
+  normalization_factors:
+    cli: --normalization_factors
+    default: ""
+    description: Optional released library sizes and TMM factors (sample column or sample_name, library_size, norm_factor or tmm_factor), staged under /data. Applied as supplied instead of recomputing; each library_size must equal its count column sum. Cannot be combined with --normalization_scope supplied_matrix.
+  filter_low_expression:
+    cli: --filter_low_expression
+    default: auto
+    description: edgeR filterByExpr on the compared samples. auto is true only for --normalization_scope selected_samples without --normalization_factors; it must be false in the other modes.
   write_normalization_diagnostics:
     cli: --write_normalization_diagnostics
     default: auto
@@ -63,3 +98,4 @@ constraints:
   - analysis_mode is fixed to raw_counts.
   - input_type is fixed to table.
   - MOO and continuous-expression inputs are not accepted by this application.
+  - normalization_factors and supplied_matrix require summarization of duplicate gene IDs by sum (the raw-count default).
