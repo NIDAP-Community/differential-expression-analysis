@@ -1,0 +1,117 @@
+name: Publish standalone DEG v1.0.1
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Publish the approved v1.0.1 candidate"
+        required: true
+        type: choice
+        options:
+          - publish-v1.0.1
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: standalone-deg-v1.0.1-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'NIDAP-Community/differential-expression-analysis' && github.ref == 'refs/heads/main' && inputs.confirmation == 'publish-v1.0.1'
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_REF: ac46755b356c66b5d635a6e4913e9ae6354a4421
+      CANONICAL_REF: 7850a66a4ad7f9758a72adf9a5932014de39f766
+      IMAGE: ghcr.io/nidap-community/differential-expression-analysis
+      RELEASE_TAG: v1.0.1
+    steps:
+      - name: Check out approved application source
+        uses: actions/checkout@v4
+        with:
+          ref: ac46755b356c66b5d635a6e4913e9ae6354a4421
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify approved source is on main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REF"
+          git merge-base --is-ancestor "$SOURCE_REF" refs/remotes/origin/main
+      - name: Check out canonical source
+        uses: actions/checkout@v4
+        with:
+          repository: NIDAP-Community/OMIX
+          ref: 7850a66a4ad7f9758a72adf9a5932014de39f766
+          path: canonical-omix
+          persist-credentials: false
+      - name: Verify canonical scientific export
+        run: |
+          set -euo pipefail
+          test "$(git -C canonical-omix rev-parse HEAD)" = "$CANONICAL_REF"
+          cmp R/OMIX_DEG_Analysis.R canonical-omix/modules/OMIX-DEG-Analysis/R/OMIX_DEG_Analysis.R
+          cmp scripts/run_deg_analysis.R canonical-omix/modules/OMIX-DEG-Analysis/scripts/run_deg_analysis.R
+          cmp schemas/interface.yml canonical-omix/modules/OMIX-DEG-Analysis/schemas/interface.yml
+          cmp module.yml canonical-omix/modules/OMIX-DEG-Analysis/module.yml
+      - name: Refuse an existing release tag
+        run: |
+          set -euo pipefail
+          token="$(curl -fsS 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            "https://ghcr.io/v2/nidap-community/differential-expression-analysis/manifests/$RELEASE_TAG")"
+          case "$status" in
+            404) ;;
+            200) echo "Release tag already exists; refusing to overwrite." >&2; exit 1 ;;
+            *) echo "Could not determine registry tag status (HTTP $status)." >&2; exit 1 ;;
+          esac
+      - name: Build and test candidate
+        run: |
+          set -euo pipefail
+          container/build_docker.sh differential-expression-analysis:release-candidate
+          test "$(docker image inspect differential-expression-analysis:release-candidate --format '{{.Os}}/{{.Architecture}}')" = 'linux/amd64'
+          test "$(docker image inspect differential-expression-analysis:release-candidate --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$SOURCE_REF"
+          test "$(docker image inspect differential-expression-analysis:release-candidate --format '{{index .Config.Labels "org.opencontainers.image.source"}}')" = 'https://github.com/NIDAP-Community/differential-expression-analysis'
+          tests/run_container_checks.sh differential-expression-analysis:release-candidate
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Recheck tag and publish tested image
+        run: |
+          set -euo pipefail
+          token="$(curl -fsS 'https://ghcr.io/token?service=ghcr.io&scope=repository:nidap-community/differential-expression-analysis:pull' | jq -er .token)"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            "https://ghcr.io/v2/nidap-community/differential-expression-analysis/manifests/$RELEASE_TAG")"
+          if [[ "$status" != 404 ]]; then
+            echo "Tag no longer absent or registry status is unknown (HTTP $status); refusing to push." >&2
+            exit 1
+          fi
+          docker tag differential-expression-analysis:release-candidate "$IMAGE:$RELEASE_TAG"
+          docker push "$IMAGE:$RELEASE_TAG"
+      - name: Verify published immutable image
+        run: |
+          set -euo pipefail
+          digest="$(docker buildx imagetools inspect "$IMAGE:$RELEASE_TAG" | sed -n 's/^Digest:[[:space:]]*//p')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          immutable="$IMAGE@$digest"
+          docker pull --platform linux/amd64 "$immutable"
+          candidate_id="$(docker image inspect differential-expression-analysis:release-candidate --format '{{.Id}}')"
+          test "$(docker image inspect "$immutable" --format '{{.Id}}')" = "$candidate_id"
+          test "$(docker image inspect "$immutable" --format '{{.Os}}/{{.Architecture}}')" = 'linux/amd64'
+          test "$(docker image inspect "$immutable" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$SOURCE_REF"
+          tests/run_container_checks.sh "$immutable"
+          {
+            printf '## Standalone DEG v1.0.1\n\n'
+            printf -- '- Application source: %s\n' "$SOURCE_REF"
+            printf -- '- Canonical source: %s\n' "$CANONICAL_REF"
+            printf -- '- Published image: %s\n' "$immutable"
+            printf -- '- Platform: linux/amd64\n'
+            printf -- '- Candidate and pulled image IDs: %s\n' "$candidate_id"
+          } >> "$GITHUB_STEP_SUMMARY"
