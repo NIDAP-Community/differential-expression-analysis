@@ -99,7 +99,7 @@ write_bundle <- function(output_dir, arguments) {
   capture.output(sessionInfo(), file = file.path(output_dir, "logs", "sessionInfo.txt"))
   timestamp <- format(Sys.time(), tz = "UTC", usetz = TRUE)
   manifest <- list(status = "completed", completed_utc = timestamp,
-    application_interface = "raw-count-table-v1", analysis_mode = "raw_counts",
+    application_interface = "raw-count-table-v2", analysis_mode = "raw_counts",
     canonical_omix_module = "OMIX-DEG-Analysis", artifacts = lapply(seq_len(nrow(artifacts)), function(i) list(role = artifacts$role[[i]], path = artifacts$destination[[i]])),
     arguments = arguments)
   jsonlite::write_json(manifest, file.path(output_dir, "run_manifest.json"), auto_unbox = TRUE, pretty = TRUE)

@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased — proposed v1.0.0
+
+- Imported canonical `OMIX-DEG-Analysis` v1.1.0 (tag
+  `module/omix-deg-analysis/v1.1.0`, commit `66696fc`; previously 0.4.4).
+- New options: `--paired_design blocked` (donor as fixed effect),
+  `--numeric_covariate_columns`, `--normalization_scope supplied_matrix` with
+  `--low_count_filter cpm|none`, `--whole_matrix_cpm_threshold`,
+  `--whole_matrix_min_samples`, and `--normalization_factors` for released
+  whole-dataset TMM factors.
+- Breaking: `--contrasts` has no default (canonical OMIX 1.0.0 change). A
+  comparison is inferred only for exactly two replicated groups; otherwise pass
+  one explicitly. Application interface version 2; `run_manifest.json` reports
+  `application_interface` `raw-count-table-v2`.
+- Defaults otherwise unchanged; container base image unchanged.
+
 ## 2026-10-25 — v0.1.1
 
 - Published an AMD64 application image with immutable digest

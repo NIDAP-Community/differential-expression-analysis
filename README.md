@@ -43,6 +43,9 @@ docker run --rm --platform linux/amd64 \
 ```
 
 `B-A` means the reported log fold change is the group `B` estimate minus group `A`.
+`--contrasts` has no default: when it is omitted, a comparison is inferred only
+when exactly two groups each have at least two selected samples, otherwise the
+run stops and asks for an explicit contrast.
 
 The same command can use the approved image digest in place of the local tag.
 For convenience, `container/run_docker.sh <image> <data_dir> <output_dir> ...`
@@ -77,10 +80,18 @@ B2      B      2
 | `--gene_names_column` | `GeneName` | Gene-identifier column in counts. |
 | `--sample_names_column` | `Sample` | Sample-ID column in metadata. |
 | `--contrast_variable_columns` | `Group` | Metadata column defining comparison groups. |
-| `--contrasts` | `B-A` | Comma-separated numerator-minus-denominator contrasts. |
+| `--contrasts` | blank | Comma-separated numerator-minus-denominator contrasts; inferred only for two replicated groups. |
 | `--covariate_columns` | empty | Optional fixed-effect metadata columns. |
 | `--batch_effect_columns` | `auto` | Uses `Batch` when present; otherwise no batch term. |
 | `--donor_variable_column` | empty | Optional donor column for true repeated measures. |
+| `--paired_design` | `duplicate_correlation` | `blocked` adds the donor as a fixed effect (classical paired design). |
+| `--numeric_covariate_columns` | empty | Covariates (also in `--covariate_columns`) modelled as centred, scaled numbers. |
+| `--normalization_scope` | `selected_samples` | `supplied_matrix` normalizes every sample column of `--counts` before selecting the compared samples. |
+| `--low_count_filter` | `cpm` | `supplied_matrix` only: `cpm` filters unfiltered counts; `none` keeps every gene (counts already filtered). |
+| `--whole_matrix_cpm_threshold` | `0.1` | `cpm` filter: CPM above this value… |
+| `--whole_matrix_min_samples` | `3` | …in at least this many samples of the whole matrix. |
+| `--normalization_factors` | empty | Released library sizes and TMM factors, applied instead of recomputing. |
+| `--filter_low_expression` | `auto` | edgeR `filterByExpr` on the compared samples; off in the two whole-dataset modes. |
 | `--write_normalization_diagnostics` | `auto` | Write raw-count normalization and voom diagnostic plots. |
 | `--output_dir` | `results` | Writable result directory. |
 
@@ -88,6 +99,34 @@ B2      B      2
 `raw_counts`. The application rejects MOO, pseudobulk-manifest, and
 continuous-expression inputs so its behavior is reproducible across supported
 execution environments.
+
+## Normalizing the whole dataset
+
+By default, genes are filtered and TMM factors computed on the compared samples
+only, so the normalization depends on which samples a comparison uses. To keep
+one normalization for every comparison drawn from a count table:
+
+| Your counts | Use |
+| --- | --- |
+| Unfiltered whole dataset | `--normalization_scope supplied_matrix --low_count_filter cpm` (optionally `--whole_matrix_cpm_threshold`, `--whole_matrix_min_samples`) |
+| Whole dataset already filtered for low counts | `--normalization_scope supplied_matrix --low_count_filter none` |
+| A released matrix with its normalization factor file | `--normalization_factors /data/<factors>.tsv` |
+
+voom precision weights, the linear model and empirical Bayes are still computed
+for the compared samples and design. Example, paired tumour versus normal from a
+released matrix:
+
+```bash
+docker run --rm --mount type=bind,src="$PWD/data",dst=/data,readonly \
+  --mount type=bind,src="$PWD/results",dst=/output \
+  differential-expression-analysis:local \
+  --counts /data/counts.tsv --metadata /data/metadata.tsv \
+  --gene_names_column Gene --sample_names_column Sample \
+  --contrast_variable_columns Group --contrasts Tumor-Normal \
+  --normalization_factors /data/tmm_normalization_factors.tsv \
+  --donor_variable_column Donor --paired_design blocked \
+  --output_dir /output
+```
 
 ## Outputs
 
