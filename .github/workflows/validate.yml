@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: NIDAP-Community/OMIX
-          ref: 66696fce40055f14853e0daf23e3d2a58e6421cf  # module/omix-deg-analysis/v1.1.0
+          ref: 7850a66a4ad7f9758a72adf9a5932014de39f766  # merged canonical DEG 1.1.1; tag pending
           path: canonical-omix
       - name: Verify pinned scientific export
         run: |

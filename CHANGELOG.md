@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Import canonical DEG 1.1.1 to retain donor correlation in exact contrast
+  refits with numeric covariates. Updated application image and publication
+  remain pending validation and release approval.
+
 ## 2026-11-29 — v1.0.0
 
 - Published an AMD64 application image with immutable digest
